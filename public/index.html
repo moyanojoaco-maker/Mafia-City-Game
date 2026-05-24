@@ -1,144 +1,155 @@
-<!DOCTYPE html>
-<html lang="es">
+html<!DOCTYPE html>
+<html lang="es font-sans">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mafia City</title>
+    <title>Mafia City - Panel de Juego</title>
     <script src="https://tailwindcss.com"></script>
     <script src="/socket.io/socket.io.js"></script>
     <style>
         body { min-height: -webkit-fill-available; }
+        .bg-noche { background: linear-gradient(to bottom, #020617, #090d16, #000000); }
     </style>
 </head>
-<body class="bg-gradient-to-b from-slate-950 via-slate-900 to-black text-white font-sans min-h-screen flex items-center justify-center p-4">
+<body class="bg-noche text-slate-100 min-h-screen flex flex-col items-center justify-center p-4">
 
-    <!-- 1. INGRESO PRINCIPAL -->
-    <div id="pantalla-ingreso" class="bg-slate-900/80 backdrop-blur-md p-6 rounded-2xl shadow-[0_0_25px_rgba(6,182,212,0.15)] w-full max-w-sm border border-cyan-900/50">
-        <h1 class="text-3xl font-black mb-6 text-center text-cyan-400 tracking-wider uppercase drop-shadow-[0_2px_8px_rgba(34,211,238,0.3)]">Mafia City</h1>
+    <!-- 1. PANTALLA DE INGRESO -->
+    <div id="pantalla-ingreso" class="bg-slate-900/90 border border-cyan-900/40 p-6 rounded-2xl shadow-2xl w-full max-w-sm backdrop-blur-md">
+        <h1 class="text-3xl font-black text-center text-cyan-400 tracking-wider uppercase mb-6 drop-shadow-[0_0_10px_rgba(34,211,238,0.3)]">Mafia City</h1>
         
         <div class="space-y-4">
             <div>
-                <label class="block text-xs font-bold text-cyan-500 uppercase tracking-widest mb-1">Tu Apodo</label>
-                <input id="input-nombre" type="text" placeholder="Ej: Vito" class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-cyan-500 transition">
+                <label class="block text-xs font-bold text-cyan-500 uppercase tracking-wider mb-1">Tu Nombre / Apodo</label>
+                <input id="input-nombre" type="text" placeholder="Ej: Juan" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 focus:outline-none focus:border-cyan-500 text-base">
             </div>
 
-            <div id="campo-rol">
-                <label class="block text-xs font-bold text-cyan-500 uppercase tracking-widest mb-1">Tu Rol Secreto</label>
-                <select id="select-rol" class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-cyan-500 transition">
-                    <option value="pueblo">👪 Pueblo (Inocente)</option>
-                    <option value="mafia">🔫 Mafia (Asesino)</option>
-                    <option value="policia">🕵️‍♂️ Policía (Investigador)</option>
-                    <option value="curandero">🧪 Curandero</option>
-                    <option value="carnicero">🥩 Carnicero</option>
-                    <option value="seductora">💋 Seductora</option>
-                    <option value="ilusionista">🎩 Ilusionista</option>
-                    <option value="cupido">🏹 Cupido</option>
-                    <option value="secta">👁️ Líder de la Secta</option>
-                    <option value="piromano">🔥 Pirómano</option>
-                    <option value="espiritu">👻 Espíritu</option>
-                </select>
-            </div>
+            <div class="border-t border-slate-800 my-4"></div>
 
-            <div id="campo-codigo">
-                <label class="block text-xs font-bold text-cyan-500 uppercase tracking-widest mb-1">Código de Sala</label>
-                <input id="input-codigo" type="text" placeholder="Ej: X7R2" class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-white uppercase text-center font-bold tracking-widest focus:outline-none focus:border-cyan-500 transition">
-            </div>
-
-            <div class="pt-2 space-y-3">
-                <button onclick="conectarJugador()" class="w-full bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 p-3 rounded-xl font-bold text-base transition transform active:scale-95 shadow-[0_4px_12px_rgba(6,182,212,0.3)]">
-                    🙋‍♂️ Entrar como Jugador
-                </button>
-                <div class="flex items-center my-2">
-                    <div class="flex-grow border-t border-slate-800"></div>
-                    <span class="mx-3 text-slate-600 text-xs uppercase font-bold tracking-wider">O si diriges</span>
-                    <div class="flex-grow border-t border-slate-800"></div>
-                </div>
-                <button onclick="conectarDios()" class="w-full bg-slate-950 hover:bg-slate-900 active:bg-black border border-cyan-500/40 p-3 rounded-xl font-bold text-base text-cyan-400 transition transform active:scale-95">
+            <!-- SECCIÓN DIOS -->
+            <div class="bg-slate-950/50 p-3 rounded-xl border border-slate-800">
+                <p class="text-xs text-slate-400 mb-2 text-center">Si vas a dirigir la partida crea una sala nueva:</p>
+                <button onclick="crearSalaDios()" class="w-full bg-cyan-500 hover:bg-cyan-400 font-bold p-3 rounded-xl text-sm transition tracking-wider uppercase text-slate-950">
                     ⚡ CREAR SALA COMO DIOS
                 </button>
             </div>
+
+            <div class="relative flex py-1 items-center">
+                <div class="flex-grow border-t border-slate-800"></div>
+                <span class="flex-shrink mx-3 text-slate-500 text-xs font-bold uppercase">O ÚNETE COMO JUGADOR</span>
+                <div class="flex-grow border-t border-slate-800"></div>
+            </div>
+
+            <!-- SECCIÓN JUGADOR -->
+            <div>
+                <label class="block text-xs font-bold text-cyan-500 uppercase tracking-wider mb-1">Código de la Sala</label>
+                <input id="input-sala" type="text" placeholder="Ej: ABCD" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 focus:outline-none focus:border-cyan-500 text-base uppercase tracking-widest text-center">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-cyan-500 uppercase tracking-wider mb-1">Tu Rol Asignado</label>
+                <select id="select-rol" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 focus:outline-none focus:border-cyan-500 text-base">
+                    <option value="" disabled selected>-- Elige tu carta --</option>
+                    <optgroup label="Bando de la Mafia">
+                        <option value="Mafia">Mafia</option>
+                    </optgroup>
+                    <optgroup label="Bando del Pueblo">
+                        <option value="Policía">Policía</option>
+                        <option value="Curandero">Curandero</option>
+                        <option value="Carnicero">Carnicero</option>
+                        <option value="Seductora">Seductora</option>
+                        <option value="Pueblo">Pueblo</option>
+                    </optgroup>
+                    <optgroup label="Roles Especiales / Reclutadores">
+                        <option value="Cupido">Cupido</option>
+                        <option value="Líder de la Secta">Líder de la Secta</option>
+                        <option value="Ilusionista">Ilusionista</option>
+                        <option value="Pirómano">Pirómano</option>
+                        <option value="Espíritu">Espíritu</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <button onclick="unirseComoJugador()" class="w-full bg-emerald-600 hover:bg-emerald-500 font-black p-3.5 rounded-xl text-base transition tracking-wider uppercase mt-2">
+                🙋‍♂️ ENTRAR A LA SALA
+            </button>
         </div>
     </div>
 
-    <!-- 2. VISTA DE DIOS -->
-    <div id="vista-dios" class="hidden bg-slate-900/80 backdrop-blur-md p-5 rounded-2xl shadow-2xl w-full max-w-md border border-cyan-900/50 my-auto">
-        <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-4">
-            <div>
-                <h2 class="text-xs font-black tracking-widest text-cyan-500 uppercase">Acciones de los jugadores</h2>
-                <div class="flex items-center gap-2 mt-1">
-                    <span class="text-sm font-bold text-slate-400">SALA:</span>
-                    <span id="dios-codigo-sala" class="text-lg font-black text-white bg-cyan-950/80 border border-cyan-500/30 px-2 py-0.5 rounded tracking-widest">----</span>
-                </div>
-            </div>
-            <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
-                <button id="btn-fase-noche" onclick="cambiarFase('noche')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-600 text-white">🌙 Noche</button>
-                <button id="btn-fase-dia" onclick="cambiarFase('dia')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400">☀️ Día</button>
+    <!-- 2. VISTA DEL DIOS -->
+    <div id="vista-dios" class="hidden w-full max-w-md bg-slate-900/90 border border-cyan-900/40 p-5 rounded-2xl shadow-2xl flex flex-col h-[90vh]">
+        <div class="text-center border-b border-slate-800 pb-3 mb-4">
+            <h2 class="text-xl font-black text-cyan-400 tracking-wider uppercase">Acciones de los jugadores</h2>
+            <div class="flex items-center justify-center gap-2 mt-1">
+                <span class="text-xs text-slate-400">SALA:</span>
+                <span id="dios-codigo-sala" class="text-sm font-black bg-cyan-950 text-cyan-400 px-3 py-0.5 rounded-md border border-cyan-900/50 tracking-widest">----</span>
             </div>
         </div>
 
-        <div id="panel-dios-noche" class="space-y-3">
-            <div id="lista-acciones" class="space-y-3 max-h-[50vh] overflow-y-auto pr-1">
-                <p id="sin-acciones" class="text-center text-slate-500 py-10 italic text-sm">Esperando que actúen los mortales...</p>
-            </div>
+        <!-- INTERRUPTOR DIA / NOCHE -->
+        <div class="flex bg-slate-950 p-1.5 rounded-xl border border-slate-800 mb-4 font-bold text-sm">
+            <button id="btn-modo-noche" onclick="cambiarFase('noche')" class="flex-1 bg-cyan-600 text-slate-950 py-2.5 rounded-lg transition uppercase flex items-center justify-center gap-2">
+                🌙 Noche
+            </button>
+            <button id="btn-modo-dia" onclick="cambiarFase('dia')" class="flex-1 text-slate-400 py-2.5 rounded-lg transition uppercase flex items-center justify-center gap-2">
+                ☀️ Día
+            </button>
         </div>
 
-        <div id="panel-dios-dia" class="hidden space-y-3">
-            <div class="bg-cyan-950/20 border border-cyan-500/20 p-4 rounded-xl">
-                <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider mb-2">📌 Resumen del Amanecer</h3>
-                <div id="resumen-contenido" class="space-y-2 text-sm text-slate-300 max-h-[45vh] overflow-y-auto pr-1">
-                </div>
+        <!-- BANDEJA DE ENTRADA (MODO NOCHE) -->
+        <div id="dios-contenedor-noche" class="flex-1 overflow-y-auto space-y-3 pr-1 pb-4">
+            <p id="dios-sin-mensajes" class="text-center text-slate-500 italic text-sm py-12">Esperando movimientos en las sombras...</p>
+        </div>
+
+        <!-- RESUMEN HISTÓRICO (MODO DÍA) -->
+        <div id="dios-contenedor-dia" class="hidden flex-1 overflow-y-auto bg-slate-950/60 border border-slate-800 p-4 rounded-xl">
+            <h3 class="text-xs font-bold text-cyan-500 uppercase tracking-wider mb-3">Historial de la noche</h3>
+            <div id="dios-lista-resumen" class="space-y-2 text-sm text-slate-300 divide-y divide-slate-800/40">
+                <!-- Resumen estático -->
             </div>
         </div>
     </div>
 
     <!-- 3. VISTA DEL JUGADOR -->
-    <div id="vista-jugador" class="hidden bg-slate-900/80 backdrop-blur-md p-5 rounded-2xl shadow-2xl w-full max-w-sm border border-cyan-900/50">
+    <div id="vista-jugador" class="hidden w-full max-w-md bg-slate-900/90 border border-cyan-900/40 p-5 rounded-2xl shadow-2xl flex flex-col h-[90vh]">
+        
+        <!-- ENCABEZADO -->
         <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
             <div>
-                <h2 id="jugador-nombre" class="text-base font-black text-white">Nombre</h2>
-                <span id="jugador-rol-tag" class="inline-block mt-0.5 text-[10px] font-black tracking-widest uppercase bg-cyan-950 text-cyan-400 border border-cyan-500/20 px-2 py-0.5 rounded-full">ROL</span>
+                <span id="jugador-rol-tag" class="block text-xs font-black uppercase tracking-wider text-emerald-400">ROL</span>
+                <span id="jugador-nombre-tag" class="text-sm text-slate-400 font-medium">Nombre</span>
             </div>
-            <span id="indicador-fase" class="bg-indigo-950 border border-indigo-500/30 text-indigo-400 text-xs px-3 py-1 rounded-full font-bold">🌙 NOCHE</span>
+            <span id="jugador-sala-tag" class="text-xs font-mono bg-slate-950 px-2.5 py-1 rounded border border-slate-800 text-slate-400 tracking-wider">SALA</span>
         </div>
 
-        <!-- ACCIÓN PRINCIPAL PARA DIOS -->
-        <div id="modulo-accion-principal" class="mb-4">
-            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Enviar Acción a Dios</label>
-            <div class="relative">
-                <textarea id="msg-accion" placeholder="Escribe tu movimiento secreto..." class="w-full p-3 h-24 rounded-xl bg-slate-950 border border-slate-800 text-sm resize-none focus:outline-none focus:border-cyan-500 transition appearance-none"></textarea>
-                <button onclick="enviarAccion()" id="btn-enviar-accion" class="w-full mt-2 bg-cyan-600 active:bg-cyan-700 p-2.5 rounded-xl font-bold text-sm transition">
-                    Enviar Movimiento ✉️
-                </button>
-            </div>
-            <!-- Alerta Privada de Investigación para Policía -->
-            <div id="alerta-policia" class="hidden mt-3 p-3 rounded-xl border text-center font-bold text-sm"></div>
+        <!-- MARQUESINA DE BLOQUEO DIURNO -->
+        <div id="bloqueo-dia" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 bg-slate-950/70 border border-dashed border-amber-900/30 rounded-xl my-auto">
+            <span class="text-4xl mb-2">☀️</span>
+            <h3 class="text-lg font-bold text-amber-500 uppercase tracking-wide">Es de Día</h3>
+            <p class="text-xs text-slate-400 mt-1 max-w-[200px]">Las acciones nocturnas están bloqueadas. Debate en la mesa de juego.</p>
         </div>
 
-        <!-- SECCIONES DE CHATS ESPECIALES (DINÁMICAS) -->
-        <div class="space-y-4 border-t border-slate-800/60 pt-3">
+        <!-- CONTENEDOR DE PANELES NOCTURNOS -->
+        <div id="paneles-noche" class="flex-1 flex flex-col overflow-y-auto space-y-4 pr-1">
             
-            <!-- Rol Especial: Selector para Reclutadores -->
-            <div id="modulo-reclutamiento" class="hidden bg-slate-950 p-3 rounded-xl border border-slate-800">
-                <label id="lbl-reclutamiento" class="block text-xs font-bold text-amber-500 uppercase tracking-wider mb-2">Reclutar</label>
-                <div id="listas-cupido" class="hidden grid grid-cols-2 gap-2 mb-2">
-                    <select id="sel-enamorado-1" class="w-full p-2 text-xs rounded bg-slate-900 border border-slate-800 text-white"></select>
-                    <select id="sel-enamorado-2" class="w-full p-2 text-xs rounded bg-slate-900 border border-slate-800 text-white"></select>
-                </div>
-                <div id="lista-secta-div" class="hidden mb-2">
-                    <select id="sel-secta-objetivo" class="w-full p-2 text-xs rounded bg-slate-900 border border-slate-800 text-white"></select>
-                </div>
-                <button id="btn-ejecutar-reclutamiento" class="w-full bg-amber-600 text-white text-xs p-2 rounded-lg font-bold uppercase tracking-wider"></button>
-            </div>
-
-            <!-- Chat de Facción (Mafia / Policía) -->
-            <div id="chat-bloque-faccion" class="hidden bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-                <span id="titulo-chat-faccion" class="block text-xs font-bold uppercase tracking-wider mb-2 text-red-400">Sala de Facción</span>
-                <div id="box-chat-faccion" class="h-24 overflow-y-auto space-y-1 p-2 bg-slate-950 rounded-lg text-xs mb-2 border border-slate-900"></div>
-                <div class="flex gap-1.5">
-                    <input id="input-chat-faccion" type="text" placeholder="Escribir al equipo..." class="flex-grow p-2 text-xs rounded-lg bg-slate-900 border border-slate-800 focus:outline-none">
-                    <button onclick="enviarChatFaccion()" class="bg-slate-800 px-3 rounded-lg text-xs font-bold">Enviar</button>
+            <!-- ACCIÓN PRINCIPAL A DIOS -->
+            <div class="bg-slate-950/40 p-4 rounded-xl border border-slate-800">
+                <h3 class="text-xs font-bold text-cyan-500 uppercase tracking-wider mb-2">Acción Secreta</h3>
+                <textarea id="msg-texto" placeholder="Escribe tu jugada secreta para Dios..." class="w-full p-3 h-24 rounded-lg bg-slate-800 border border-slate-700 text-slate-100 text-sm resize-none focus:outline-none focus:border-cyan-500 appearance-none"></textarea>
+                <button onclick="enviarAccionADios()" class="w-full mt-2 bg-cyan-600 hover:bg-cyan-500 font-bold p-2.5 rounded-lg text-sm text-slate-950 uppercase tracking-wider">
+                    Enviar a Dios ✉️
+                </button>
+                
+                <!-- RESPUESTA EXCLUSIVA POLICÍA -->
+                <div id="panel-respuesta-policia" class="hidden mt-3 p-3 rounded-lg border text-center font-bold text-sm bg-slate-900 border-slate-700 text-slate-400">
+                    Resultado de investigación: <span id="texto-respuesta-policia" class="uppercase ml-1 tracking-widest font-black">---</span>
                 </div>
             </div>
 
-            <!-- Chat de Enamorados -->
-            <div id="chat-bloque-enamorados" class="hidden bg-slate-950/60 p-3 rounded-xl border border-pink-950/50">
+            <!-- CONTROLES EXCLUSIVOS RECLUTADORES (CUPIDO / LIDER) -->
+            <div id="panel-reclutamiento" class="hidden bg-slate-950/40 p-4 rounded-xl border border-purple-900/30">
+                <h3 id="titulo-reclutador" class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2">Habilidad de Reclutamiento</h3>
+                
+                <div id="grupo-cupido" class="hidden space-y-2">
+                    <select id="select-enamorado-1" class="w-full p-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-100"></select>
+                    <select id="select-enamorado-2" class="w-full p-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-100"></select>
+Usa el código con precaución.Enamorar Almas 💘Iniciar en la Secta 👁️Chat SecretoEnviarconst socket = io();let miNombre = "";let miRol = "";let miSala = "";let tipoChatSecreto = null;// 1. REGISTROS E INGRESOSfunction crearSalaDios() {miNombre = document.getElementById('input-nombre').value.trim();if (!miNombre) return alert("Por favor, pon tu nombre primero.");socket.emit('crear-sala-dios', { nombre: miNombre });}socket.on('sala-creada-dios', (datos) => {miSala = datos.salaId;document.getElementById('pantalla-ingreso').classList.add('hidden');document.getElementById('vista-dios').classList.remove('hidden');document.getElementById('dios-codigo-sala').innerText = miSala;});function unirseComoJugador() {miNombre = document.getElementById('input-nombre').value.trim();miSala = document.getElementById('input-sala').value.trim().toUpperCase();miRol = document.getElementById('select-rol').value;if (!miNombre || !miSala || !miRol) return alert("Completa todos los campos obligatorios.");socket.emit('unirse-sala-jugador', { nombre: miNombre, salaId: miSala, rol: miRol });}socket.on('jugador-conectado-exito', () => {document.getElementById('pantalla-ingreso').classList.add('hidden');document.getElementById('vista-jugador').classList.remove('hidden');document.getElementById('jugador-rol-tag').innerText = miRol;document.getElementById('jugador-nombre-tag').innerText = miNombre;document.getElementById('jugador-sala-tag').innerText = SALA: ${miSala};if (miRol === 'Mafia' || miRol === 'Policía') {activarChatEspecial('facción', 👥 Chat de la ${miRol});}if (miRol === 'Cupido' || miRol === 'Líder de la Secta') {document.getElementById('panel-reclutamiento').classList.remove('hidden');document.getElementById('titulo-reclutador').innerText = Habilidad de ${miRol};if (miRol === 'Cupido') document.getElementById('grupo-cupido').classList.remove('hidden');if (miRol === 'Líder de la Secta') document.getElementById('grupo-lider').classList.remove('hidden');}if (miRol === 'Policía') {document.getElementById('panel-respuesta-policia').classList.remove('hidden');}});// RELLENAR SELECTORES DE RECLUTAMIENTOsocket.on('actualizar-lista-jugadores', (listaNombres) => {const filtrarPropios = listaNombres.filter(n => n !== miNombre);if (miRol === 'Cupido') {const s1 = document.getElementById('select-enamorado-1');const s2 = document.getElementById('select-enamorado-2');s1.innerHTML = '-- Enamorado 1 --';s2.innerHTML = '-- Enamorado 2 --';filtrarPropios.forEach(n => {s1.innerHTML += <option value="${n}">${n}</option>;s2.innerHTML += <option value="${n}">${n}</option>;});}if (miRol === 'Líder de la Secta') {const s = document.getElementById('select-recluta');s.innerHTML = '-- Seleccionar Recluta --';filtrarPropios.forEach(n => {s.innerHTML += <option value="${n}">${n}</option>;});}});// 2. ACCIONES DE JUGADORESfunction enviarAccionADios() {const txt = document.getElementById('msg-texto');if (!txt.value.trim()) return;socket.emit('enviar-accion-dios', { salaId: miSala, texto: txt.value.trim() });txt.value = "";alert("Acción secreta enviada a Dios.");}function ejecutarCupido() {const p1 = document.getElementById('select-enamorado-1').value;const p2 = document.getElementById('select-enamorado-2').value;if (!p1 || !p2 || p1 === p2) return alert("Selecciona dos jugadores diferentes.");socket.emit('accion-cupido', { salaId: miSala, jugador1: p1, jugador2: p2 });document.getElementById('grupo-cupido').innerHTML = 'Ya uniste los corazones de esta partida. 💘';}function ejecutarSecta() {const p = document.getElementById('select-recluta').value;if (!p) return alert("Selecciona a quién reclutar.");socket.emit('accion-secta', { salaId: miSala, objetivo: p });alert(Plegaria de reclutamiento enviada.);}// ACTIVACIÓN DE CHATS SECRETOS SECUNDARIOSfunction activarChatEspecial(tipo, titulo) {tipoChatSecreto = tipo;document.getElementById('panel-chat-grupal').classList.remove('hidden');document.getElementById('titulo-chat-grupal').innerText = titulo;let colorBorde = "border-emerald-900/40";if (tipo === 'enamorados') colorBorde = "border-pink-900/50";if (tipo === 'secta') colorBorde = "border-purple-900/50";document.getElementById('panel-chat-grupal').className = flex flex-col min-h-[220px] bg-slate-950/40 p-4 rounded-xl border ${colorBorde};}socket.on('activar-chat-enamorados', () => {activarChatEspecial('enamorados', '💘 Chat Secreto: Enamorados');});socket.on('activar-chat-secta', () => {activarChatEspecial('secta', '👁️ Chat Secreto: La Secta');});// ENVÍOS Y RECEPCIÓN DE CHAT GRUPALfunction enviarMensajeGrupal() {const inp = document.getElementById('input-msg-grupal');if (!inp.value.trim()) return;socket.emit('enviar-mensaje-grupal', { salaId: miSala, tipoChat: tipoChatSecreto, texto: inp.value.trim() });inp.value = "";}socket.on('mensaje-grupal-recibido', (datos) => {const box = document.getElementById('box-mensajes-grupales');const item = document.createElement('div');item.className = "mb-1";item.innerHTML = <span class="text-cyan-400 font-bold">${datos.remitente}:</span> <span class="text-slate-200">${datos.texto}</span>;box.appendChild(item);box.scrollTop = box.scrollHeight;});socket.on('respuesta-dios-a-policia', (datos) => {if (miRol === 'Policía') {const tag = document.getElementById('texto-respuesta-policia');const box = document.getElementById('panel-respuesta-policia');tag.innerText = datos.respuesta;if (datos.respuesta === 'SI') {box.className = "mt-3 p-3 rounded-lg border text-center font-bold text-sm bg-emerald-950/30 border-emerald-500 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.1)]";} else {box.className = "mt-3 p-3 rounded-lg border text-center font-bold text-sm bg-rose-950/30 border-rose-500 text-rose-400 shadow-[0_0_10px_rgba(244,63,94,0.1)]";}}});socket.on('cambio-fase-sala', (fase) => {const blockDia = document.getElementById('bloqueo-dia');const panelesNoche = document.getElementById('paneles-noche');if (fase === 'dia') {blockDia.classList.remove('hidden');panelesNoche.classList.add('hidden');} else {blockDia.classList.add('hidden');panelesNoche.classList.remove('hidden');}});socket.on('error-sistema', (m) => alert(m));
